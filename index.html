@@ -1,14 +1,18 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ClipForge AI · Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css?v=5">
 </head>
+
 <body>
   <aside class="sidebar">
     <a class="brand" href="/">
@@ -21,13 +25,15 @@
     <div class="nav-label">STUDIO</div>
     <button class="nav active" data-view="editor">✦ &nbsp; Create clips</button>
     <button class="nav" data-view="library">▤ &nbsp; My clips <span id="library-count">0</span></button>
+    <button class="nav" data-view="config">⚙ &nbsp; Config</button>
     <div class="side-note">
       <span class="dot-live"></span> Private &amp; Fast
       <p>Your own AI clip engine.<br>Zero watermarks. Zero limits.</p>
     </div>
     <div class="signature">
       CLIPFORGE AI STUDIO
-      <small>by <a href="https://github.com/programmerfiroz" target="_blank" rel="noopener">Firoz Mohammad</a> · <a href="https://github.com/programmerfiroz/neoncliping" target="_blank" rel="noopener">GitHub</a></small>
+      <small>by <a href="https://github.com/programmerfiroz" target="_blank" rel="noopener">Firoz Mohammad</a> · <a
+          href="https://github.com/programmerfiroz/neoncliping" target="_blank" rel="noopener">GitHub</a></small>
     </div>
   </aside>
 
@@ -37,10 +43,12 @@
       <div class="top">
         <h1>Turn long videos into <em>viral shorts.</em></h1>
         <span class="social">
-          <a class="gh" href="https://github.com/programmerfiroz/neoncliping" target="_blank" rel="noopener">★ GitHub Repo</a>
+          <a class="gh" href="https://github.com/programmerfiroz/neoncliping" target="_blank" rel="noopener">★ GitHub
+            Repo</a>
         </span>
       </div>
-      <p>Paste any YouTube, Twitch, or Kick link — get AI-picked 9:16 vertical clips with animated captions in minutes.</p>
+      <p>Paste any YouTube, Twitch, or Kick link — get AI-picked 9:16 vertical clips with animated captions in minutes.
+      </p>
     </header>
 
     <section id="editor-view">
@@ -55,15 +63,21 @@
           <button class="primary make" id="make">⚡ Make clips</button>
         </div>
         <div class="make-row">
-          <span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span>
+          <span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the
+            Clips / length / layout / caption style below.</span>
         </div>
         <div id="make-results" hidden>
-          <div class="progress-track"><div id="make-progress"></div></div>
+          <div class="progress-track">
+            <div id="make-progress"></div>
+          </div>
           <b id="make-status"></b>
           <div id="make-grid" class="make-grid"></div>
         </div>
-        <div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full source downloads.</div>
-        <div class="progress-track" hidden id="progress-wrap"><div id="progress"></div></div>
+        <div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full
+          source downloads.</div>
+        <div class="progress-track" hidden id="progress-wrap">
+          <div id="progress"></div>
+        </div>
         <div id="frames" class="frames"></div>
         <label class="toggle" style="margin-top:12px">
           <input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready
@@ -72,9 +86,11 @@
 
       <section class="panel">
         <div class="section-head">
-          <h2><span class="step">02</span> Make it your format</h2>
-          <span class="muted">9:16 · 1080 × 1920</span>
+          <h2><span class="step">02</span> Format, Frame &amp; Captions</h2>
+          <span class="pill" id="source-mode">NO SOURCE YET</span>
         </div>
+        <div style="display:grid;grid-template-columns:3fr 1fr;gap:20px;align-items:start">
+          <div style="min-width:0">
         <div class="controls">
           <label>Caption accuracy
             <select id="accurate">
@@ -109,7 +125,6 @@
           <label>Max length (s)
             <input id="length" type="number" min="10" max="180" value="60">
           </label>
-          <button class="secondary" id="analyze">✦ Find highlights</button>
           <span class="muted">Movement + audio activity.<br>Review each candidate.</span>
         </div>
 
@@ -136,7 +151,7 @@
           </button>
         </div>
 
-        <div class="preset-row">
+        <div class="preset-row" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border)">
           <b>Facecam position</b>
           <button class="chip" data-preset="tl">↖ Top-left</button>
           <button class="chip" data-preset="tr">↗ Top-right</button>
@@ -144,62 +159,51 @@
           <button class="chip" data-preset="br">↘ Bottom-right</button>
           <button class="chip" data-preset="bc">⬇ Bottom-centre</button>
           <button class="chip" data-preset="none">No facecam</button>
-          <span class="muted" id="preset-note">Pick one, or draw the boxes yourself in step 03.</span>
+          <span class="muted" id="preset-note">Pick one, or draw the boxes yourself below.</span>
         </div>
-      </section>
 
-      <section class="panel">
-        <div class="section-head">
-          <h2><span class="step">03</span> Frame your moment</h2>
-          <span class="pill" id="source-mode">NO SOURCE YET</span>
-        </div>
         <div class="candidate-row">
           <span class="candidate-label">Highlights:</span>
           <select id="recent" title="AI highlights detected in this video">
             <option>No highlights yet — click Find highlights or ⚡ Make clips</option>
           </select>
-          <button id="import">Open highlight</button>
           <span class="muted" style="font-size:11px">AI-detected viral moments</span>
         </div>
-        <div class="workspace">
-          <div class="source-side">
+        <div class="source-side">
             <div class="toolbar">
               <button id="cam" class="active">▣ Facecam area</button>
               <button id="game">▣ Gameplay area</button>
-              <button id="save">Save layout</button>
-              <button id="load">Load layout</button>
-              <button id="make-toolbar" class="primary make" style="margin-left:auto;padding:7px 16px;font-size:12px;font-weight:700">⚡ Make clips</button>
             </div>
             <div class="canvas-wrap">
               <canvas id="source" width="960" height="540"></canvas>
-              <div id="empty-source">Your preview frames appear here.<small>Draw the facecam and gameplay boxes directly on a frame.</small></div>
+              <div id="empty-source">Your preview frames appear here.<small>Draw the facecam and gameplay boxes directly
+                  on a frame.</small></div>
             </div>
             <video id="video" controls preload="metadata"></video>
             <div class="range-row">
               <label>Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label>
               <label>End / sec<input id="end" type="number" value="30" min="0" step=".1"></label>
-              <label id="height-control">Face height <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label>
+              <label id="height-control">Face height <span id="height-value">32%</span><input id="top" type="range"
+                  min="20" max="50" value="32"></label>
             </div>
-          </div>
-          <aside class="preview-side">
-            <div class="eyebrow">YOUR VERTICAL CUT</div>
-            <canvas id="preview" width="540" height="960"></canvas>
-            <small>Layout + caption style preview</small>
-          </aside>
         </div>
-      </section>
-
-      <section class="panel">
-        <div class="section-head">
-          <h2><span class="step">04</span> Give it a voice</h2>
+        <div class="section-head" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border)">
+          <h2><span class="step">✦</span> Captions &amp; Voice</h2>
           <label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label>
         </div>
         <div class="caption-styles">
-          <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Neon</b><small>Pink / cyan / electric lime</small></button>
-          <button class="caption-choice bold" data-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact</b><small>Bold active-word highlight</small></button>
-          <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small>White + cyan pop, thick outline</small></button>
-          <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small>Yellow + orange, huge outline</small></button>
-          <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Clean</b><small>Quiet, readable subtitles</small></button>
+          <button class="caption-choice active gta" data-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA
+              Neon</b><small>Pink / cyan / electric lime</small></button>
+          <button class="caption-choice bold" data-style="bold"><span>THIS IS
+              <strong>WILD</strong></span><b>Impact</b><small>Bold active-word highlight</small></button>
+          <button class="caption-choice hormozi" data-style="hormozi"><span>THIS IS <strong
+                style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small>White + cyan pop, thick
+              outline</small></button>
+          <button class="caption-choice mrbeast" data-style="mrbeast"><span style="color:#ffff00">THIS IS <strong
+                style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small>Yellow + orange, huge
+              outline</small></button>
+          <button class="caption-choice clean" data-style="clean"><span>This is wild.</span><b>Clean</b><small>Quiet,
+              readable subtitles</small></button>
         </div>
         <div class="controls">
           <label>Spoken language
@@ -213,19 +217,21 @@
           <label>Caption height<input id="caption-y" type="range" min="500" max="1750" value="1450"></label>
           <button id="transcribe" class="secondary">Generate subtitles</button>
         </div>
-        <p class="muted">Transcribes your selected time range locally. Check names and Hindi / English words before posting.</p>
+        <p class="muted">Transcribes your selected time range locally. Check names and Hindi / English words before
+          posting.</p>
         <div id="words" class="word-editor"></div>
-        <div class="copy-grid">
-          <label>Opening hook / optional<input id="hook" placeholder="Add your own opening line" maxlength="65"></label>
-          <label>Clip title<input id="clip-title" placeholder="Give this clip a name"></label>
+          </div>
+          <aside class="preview-side" style="position:sticky;top:24px">
+            <div class="eyebrow">YOUR VERTICAL CUT</div>
+            <canvas id="preview" width="540" height="960"></canvas>
+            <small>Layout + caption style preview</small>
+          </aside>
         </div>
-        <label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label>
       </section>
 
-      <section class="export-bar">
+      <section class="export-bar" style="display:none" hidden>
         <div>
-          <b id="status" role="status">Add a video to begin.</b>
-          <p id="detail">Your exports stay in your studio and appear in My clips.</p>
+          <b id="status" role="status"></b>
         </div>
         <button id="batch">Export video highlights</button>
         <button class="primary" id="export">Export clip ↗</button>
@@ -243,9 +249,166 @@
       <div id="library" class="library-grid"></div>
     </section>
 
+    <section id="config-view" hidden>
+      <section class="panel">
+        <div class="section-head">
+          <h2><span class="step">⚙</span> Channel &amp; Auto-Clipper Config</h2>
+          <span class="pill" id="cfg-status-pill">IDLE</span>
+        </div>
+        <div class="controls" style="margin-bottom:14px">
+          <a href="/auth/google/login" class="primary"
+            style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:700">
+            🔐 Connect with Google / YouTube
+          </a>
+          <button class="secondary" id="cfg-check-now">↻ Check Now</button>
+        </div>
+        <div class="url-row">
+          <input id="cfg-channel-url" type="url" placeholder="Or paste YouTube Channel URL / @handle">
+          <button class="secondary" id="cfg-connect">Connect via URL</button>
+        </div>
+        <div class="controls" style="margin-top:12px">
+          <label style="flex:1;min-width:260px">YouTube Data API v3 Key (Recommended for reliable authorization)
+            <input id="cfg-yt-key" type="password" placeholder="AIzaSy... (stored locally in data/config.json or .env)">
+          </label>
+        </div>
+        <p class="import-note" id="cfg-channel-info">No channel connected yet.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2><span class="step">⚡</span> Auto-Clipper &amp; Content Types</h2>
+          <label class="auto-switch">
+            <input type="checkbox" id="cfg-auto-toggle">
+            <span class="slider"></span>
+            <b id="cfg-auto-label">Auto-Clipper OFF</b>
+          </label>
+        </div>
+        <p class="muted" style="margin-bottom:14px">Select what to watch on your connected channel. New
+          uploads/completed streams will be clipped automatically (never duplicated).</p>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+          <div class="content-types-grid" id="cfg-types">
+            <label class="type-chip"><input type="checkbox" value="live" checked> 🔴 Live Streams</label>
+            <label class="type-chip"><input type="checkbox" value="video"> 🎬 Videos</label>
+            <label class="type-chip"><input type="checkbox" value="podcast"> 🎙️ Podcasts</label>
+          </div>
+          <label class="toggle"><input id="cfg-seo" type="checkbox" checked> ✨ Auto Viral SEO (Title, Desc,
+            Tags)</label>
+        </div>
+        <div class="controls" style="margin-top:16px;margin-bottom:0">
+          <label>Caption accuracy
+            <select id="cfg-accurate">
+              <option value="accurate">Accurate (turbo)</option>
+              <option value="fast">Fast</option>
+              <option value="best">Best Hindi (large-v3, slow)</option>
+            </select>
+          </label>
+          <label>Mode
+            <select id="cfg-mode">
+              <option value="fast">⚡ Fast (~2-3 min)</option>
+              <option value="deep">🔬 Deep (slower, smarter)</option>
+            </select>
+          </label>
+          <label>Clips
+            <select id="cfg-count-mode">
+              <option value="auto" selected>✨ Auto (by video)</option>
+              <option value="3">3 clips</option>
+              <option value="5">5 clips</option>
+              <option value="8">8 clips</option>
+              <option value="12">12 clips</option>
+              <option value="16">16 clips</option>
+            </select>
+          </label>
+          <label>Min length (s)<input id="cfg-minlen" type="number" min="5" max="120" value="30"></label>
+          <label>Max length (s)<input id="cfg-length" type="number" min="10" max="180" value="60"></label>
+          <button type="button" class="primary" id="cfg-save-auto" style="margin-left:auto">Save Auto-Clipper</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2><span class="step">🎨</span> Default Format, Frame &amp; Captions</h2>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="muted">Used by Auto-Clipper</span>
+            <button class="primary" id="cfg-save">Save Config</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:3fr 1fr;gap:20px;align-items:start">
+          <div style="min-width:0">
+            <div
+              style="padding:14px;border-radius:12px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.28);margin-bottom:16px">
+              <div style="font-size:12px;font-weight:700;color:#a5b4fc;margin-bottom:8px">SAMPLE VIDEO FOR LAYOUT
+                PREVIEW</div>
+              <div class="url-row">
+                <input id="cfg-sample-url" type="url"
+                  placeholder="Paste a sample YouTube video link to preview & draw your default Facecam/Gameplay layout">
+                <button type="button" class="primary" id="cfg-load-sample">Load Preview ↗</button>
+              </div>
+            </div>
+            <div class="layout-grid" id="cfg-layouts" style="margin-top:12px">
+              <button type="button" class="choice active" data-cfg-layout="stack"><span class="mini stack-mini"><i></i><i></i></span><b>Face + gameplay</b><small>Choose both areas</small></button>
+              <button type="button" class="choice" data-cfg-layout="blur"><span class="mini blur-mini"><i></i></span><b>Blurred fill</b><small>Keep the wider frame</small></button>
+              <button type="button" class="choice" data-cfg-layout="fill"><span class="mini fill-mini"><i></i></span><b>Fill screen</b><small>Bold centre crop</small></button>
+              <button type="button" class="choice" data-cfg-layout="game"><span class="mini game-mini"><i></i></span><b>Gameplay only</b><small>Use your selected area</small></button>
+            </div>
+            <div class="preset-row" style="margin-top:12px;margin-bottom:14px">
+              <b>Facecam position</b>
+              <button type="button" class="chip" data-preset="tl">↖ Top-left</button>
+              <button type="button" class="chip" data-preset="tr">↗ Top-right</button>
+              <button type="button" class="chip" data-preset="bl">↙ Bottom-left</button>
+              <button type="button" class="chip" data-preset="br">↘ Bottom-right</button>
+              <button type="button" class="chip" data-preset="bc">⬇ Bottom-centre</button>
+              <button type="button" class="chip" data-preset="none">No facecam</button>
+            </div>
+            <div class="source-side" style="margin-top:12px">
+              <div class="toolbar">
+                <button type="button" id="cfg-cam" class="active">▣ Facecam area</button>
+                <button type="button" id="cfg-game">▣ Gameplay area</button>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="cfg-source" width="960" height="540" style="width:100%;height:auto;display:block;cursor:crosshair"></canvas>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;margin-bottom:8px">
+              <b style="font-size:13px">Caption Style</b>
+              <label class="toggle"><input id="cfg-captions" type="checkbox" checked> Burn in subtitles</label>
+            </div>
+            <div class="caption-styles" id="cfg-styles">
+              <button type="button" class="caption-choice active gta" data-cfg-style="gta"><span>THIS IS <strong>WILD</strong></span><b>GTA Neon</b><small>Pink / cyan / electric lime</small></button>
+              <button type="button" class="caption-choice bold" data-cfg-style="bold"><span>THIS IS <strong>WILD</strong></span><b>Impact</b><small>Bold active-word highlight</small></button>
+              <button type="button" class="caption-choice hormozi" data-cfg-style="hormozi"><span>THIS IS <strong style="color:#00ffff">WILD</strong></span><b>Hormozi</b><small>White + cyan pop</small></button>
+              <button type="button" class="caption-choice mrbeast" data-cfg-style="mrbeast"><span style="color:#ffff00">THIS IS <strong style="color:#ff6600">WILD</strong></span><b>MrBeast</b><small>Yellow + orange</small></button>
+              <button type="button" class="caption-choice clean" data-cfg-style="clean"><span>This is wild.</span><b>Clean</b><small>Quiet, readable</small></button>
+            </div>
+            <input type="hidden" id="cfg-layout" value="stack">
+            <input type="hidden" id="cfg-caption-style" value="gta">
+            <div class="controls" style="margin-top:14px">
+          <label>Spoken language
+            <select id="cfg-language">
+              <option value="">Auto (Hindi → Hinglish)</option>
+              <option value="hinglish">Hinglish (Hindi in English letters)</option>
+              <option value="hi">हिंदी (Devanagari)</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label>Face height <span id="cfg-height-value">32%</span><input id="cfg-top" type="range" min="20" max="50" value="32" oninput="document.getElementById('cfg-height-value').textContent=this.value+'%'"></label>
+          <label>Caption height<input id="cfg-caption-y" type="range" min="500" max="1750" value="1450"></label>
+        </div>
+        <p class="muted" id="cfg-save-status"></p>
+          </div>
+          <aside class="preview-side" style="position:sticky;top:24px">
+            <div class="eyebrow">YOUR VERTICAL CUT</div>
+            <canvas id="cfg-preview" width="540" height="960"
+              style="width:100%;height:auto;border-radius:10px;background:#000;margin:8px 0"></canvas>
+            <small>Default auto-clipper preview</small>
+          </aside>
+        </div>
+      </section>
+    </section>
+
     <footer>CLIPFORGE AI STUDIO <span>Built for creators · Private &amp; Open-Source</span></footer>
   </main>
 
-  <script src="/assets/app.js"></script>
+  <script src="/assets/app.js?v=30"></script>
 </body>
+
 </html>

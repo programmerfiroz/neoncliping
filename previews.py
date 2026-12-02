@@ -36,7 +36,7 @@ def prepare(url, job, data, probe, publish):
         return
 
     # Extract metadata without downloading video (using mobile clients to bypass datacenter bot challenges)
-    with yt_dlp.YoutubeDL({'quiet': True, 'no_warnings': True, 'skip_download': True, 'socket_timeout': 15, 'retries': 2, 'extractor_args': {'youtube': {'player_client': ['android_creator', 'tv_embedded']}}}) as y:
+    with yt_dlp.YoutubeDL({'quiet': True, 'no_warnings': True, 'nocheckcertificate': True, 'skip_download': True, 'socket_timeout': 15, 'retries': 2, 'extractor_args': {'youtube': {'player_client': ['android_creator', 'tv_embedded']}}}) as y:
         info = y.extract_info(url, download=False)
 
     duration = float(info.get('duration') or 0)

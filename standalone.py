@@ -98,7 +98,7 @@ def attach(app,DATA,state,probe):
         threading.Thread(target=preview_work,daemon=True).start()
         def work():
             try:
-                with yt_dlp.YoutubeDL({'quiet':True,'no_warnings':True,'skip_download':True,'socket_timeout':15,'retries':2,'extractor_args':{'youtube':{'player_client':['android_creator','tv_embedded']}}}) as y:
+                with yt_dlp.YoutubeDL({'quiet':True,'no_warnings':True,'nocheckcertificate':True,'skip_download':True,'socket_timeout':15,'retries':2,'extractor_args':{'youtube':{'player_client':['android_creator','tv_embedded']}}}) as y:
                     inf=y.extract_info(url,download=False)
                 dur=float(inf.get('duration') or 0)
                 meta={'w':inf.get('width') or 1920,'h':inf.get('height') or 1080,'duration':dur,'title':inf.get('title','Video')}

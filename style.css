@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #07090f;
   --bg-elev: #0d111a;
   --panel: rgba(16, 21, 33, 0.86);
@@ -520,7 +521,7 @@ input:focus, select:focus, textarea:focus {
   font-size: 12px;
 }
 
-.chip.active {
+.chip.on, .chip.active {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
@@ -696,9 +697,9 @@ input:focus, select:focus, textarea:focus {
 /* Make grid & Library */
 .make-grid, .library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
-  margin-top: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
 }
 
 .library-heading {
@@ -706,6 +707,183 @@ input:focus, select:focus, textarea:focus {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+
+.library-heading h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.library-heading h2 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #818cf8, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.empty-library {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  text-align: center;
+  border-radius: var(--radius);
+  border: 1px dashed var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.clip-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.clip-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hi);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.clip-card video {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+  border: 1px solid var(--border);
+}
+
+.clip-card h3 {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clip-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.card-links a, .card-links button {
+  flex: 1;
+  text-align: center;
+  text-decoration: none;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  transition: all 0.16s ease;
+}
+
+.card-links a[download] {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.card-links a[download]:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.card-links a:not([download]):hover {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.4);
+  color: #67e8f9;
+}
+
+.card-links .del-btn {
+  flex: 0 0 auto;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  padding: 8px 11px;
+}
+
+.card-links .del-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+/* Config View */
+.auto-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.auto-switch input { display: none; }
+.auto-switch .slider {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  position: relative;
+  transition: background 0.2s ease;
+}
+.auto-switch .slider::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.auto-switch input:checked + .slider {
+  background: var(--accent-2);
+}
+.auto-switch input:checked + .slider::after {
+  transform: translateX(20px);
+}
+
+.content-types-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.type-chip:has(input:checked) {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 footer {

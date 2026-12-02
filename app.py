@@ -1,12 +1,21 @@
+import os, ssl
+ssl._create_default_https_context = ssl._create_unverified_context
+try:
+    import certifi
+    os.environ.setdefault('SSL_CERT_FILE', certifi.where())
+    os.environ.setdefault('REQUESTS_CA_BUNDLE', certifi.where())
+except Exception:
+    pass
 from pathlib import Path
 import json, subprocess, uuid, threading, shutil
 import sys
 import time
-import os
+import os, ssl
+ssl._create_default_https_context = ssl._create_unverified_context
 import yt_dlp
 from standalone import attach
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
+from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
 import uvicorn
 import math
 try:
@@ -193,7 +202,7 @@ def _yt(opts):
  yt_ext = ext_args.get('youtube', {})
  yt_clients = yt_ext.get('player_client', ['android_creator', 'tv_embedded'])
  ext_args['youtube'] = {**yt_ext, 'player_client': yt_clients}
- return yt_dlp.YoutubeDL({'noplaylist':True,'quiet':True,'no_warnings':True,'socket_timeout':25,'retries':10,'fragment_retries':10,'downloader_args':dl_args,'extractor_args':ext_args,**opts})
+ return yt_dlp.YoutubeDL({'noplaylist':True,'quiet':True,'no_warnings':True,'nocheckcertificate':True,'socket_timeout':25,'retries':10,'fragment_retries':10,'downloader_args':dl_args,'extractor_args':ext_args,**opts})
 def _dur(p):
  r=subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(p)],capture_output=True,text=True,check=True);return float(r.stdout.strip())
 
@@ -330,7 +339,7 @@ def make(b:dict):
       except Exception as err:
        last_err=err
        time.sleep(2)
-     raise last_err
+     raise last_err or RuntimeError('Failed to download section')
     pool=ThreadPoolExecutor(max_workers=2);sections=[pool.submit(section,i,c) for i,c in enumerate(found)]
    else:
     if url:
@@ -394,4 +403,141 @@ def status(id:str):return state.get(id,{'status':'error','error':'Server restart
 def shutdown_server():
  threading.Thread(target=lambda:(time.sleep(0.5),os._exit(0)),daemon=True).start()
  return {'status':'shutting down'}
+
+@app.get('/config')
+def get_config():
+ import config_store
+ return config_store.load_config()
+
+@app.post('/config')
+def save_config_route(b:dict):
+ import config_store
+ return config_store.update_config(b)
+
+@app.post('/config/connect')
+def connect_channel_route(b:dict):
+ import auto_watcher
+ try:
+  return auto_watcher.resolve_channel(b.get('channel_url',''), b.get('youtube_api_key',''))
+ except Exception as e:
+  raise HTTPException(400,str(e))
+
+def _env_var(name:str)->str:
+ val=os.environ.get(name,'').strip()
+ if val:return val
+ ef=ROOT/'.env'
+ if ef.exists():
+  for line in ef.read_text(encoding='utf-8',errors='ignore').splitlines():
+   line=line.strip()
+   if not line or line.startswith('#') or '=' not in line:continue
+   k,v=line.split('=',1)
+   if k.strip()==name:return v.strip().strip('"').strip("'")
+ return ''
+
+@app.get('/auth/google/login')
+def google_login(request:Request):
+ import urllib.parse
+ cid=_env_var('GOOGLE_CLIENT_ID')
+ if not cid:
+  return HTMLResponse('<h3>GOOGLE_CLIENT_ID missing in .env</h3><p>Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in your .env file to enable 1-click Google OAuth.</p><a href="/">Back to Studio</a>',status_code=400)
+ redir=str(request.base_url).rstrip('/')+'/auth/google/callback'
+ qs=urllib.parse.urlencode({
+  'client_id':cid,
+  'redirect_uri':redir,
+  'response_type':'code',
+  'scope':'https://www.googleapis.com/auth/youtube.readonly',
+  'access_type':'offline',
+  'prompt':'consent'
+ })
+ return RedirectResponse('https://accounts.google.com/o/oauth2/v2/auth?'+qs)
+
+@app.get('/auth/google/callback')
+def google_callback(request:Request,code:str='',error:str=''):
+ import urllib.request,urllib.parse,ssl,config_store
+ if error or not code:
+  return RedirectResponse('/#config')
+ cid=_env_var('GOOGLE_CLIENT_ID')
+ csec=_env_var('GOOGLE_CLIENT_SECRET')
+ redir=str(request.base_url).rstrip('/')+'/auth/google/callback'
+ ctx=ssl._create_unverified_context()
+ body=urllib.parse.urlencode({
+  'code':code,
+  'client_id':cid,
+  'client_secret':csec,
+  'redirect_uri':redir,
+  'grant_type':'authorization_code'
+ }).encode()
+ req=urllib.request.Request('https://oauth2.googleapis.com/token',data=body,method='POST')
+ with urllib.request.urlopen(req,timeout=15,context=ctx) as r:
+  tok=json.loads(r.read().decode())
+ acc=tok.get('access_token','')
+ ref=tok.get('refresh_token','')
+ ch_req=urllib.request.Request('https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&mine=true',headers={'Authorization':f'Bearer {acc}'})
+ with urllib.request.urlopen(ch_req,timeout=15,context=ctx) as r:
+  ch_data=json.loads(r.read().decode())
+ items=ch_data.get('items') or []
+ if items:
+  ch=items[0]
+  config_store.update_config({
+   'channel_id':ch['id'],
+   'channel_name':ch['snippet']['title'],
+   'channel_url':f"https://www.youtube.com/channel/{ch['id']}",
+   'google_access_token':acc,
+   'google_refresh_token':ref,
+   'last_status':f"Connected via Google: {ch['snippet']['title']}"
+  })
+ return RedirectResponse('/#config')
+
+@app.post('/config/toggle')
+def toggle_auto_route(b:dict):
+ import config_store
+ enabled=bool(b.get('auto_enabled',False))
+ return config_store.update_config({'auto_enabled':enabled,'last_status':'Auto-Clipper ON' if enabled else 'Auto-Clipper OFF'})
+
+@app.post('/config/check-now')
+def check_now_route():
+ import auto_watcher
+ return auto_watcher.check_channel_once()
+
+@app.post('/seo')
+def generate_seo_route(b:dict):
+ import seo_gen, config_store
+ cfg=config_store.load_config()
+ return seo_gen.generate_seo(
+  b.get('channel_name') or cfg.get('channel_name',''),
+  b.get('title',''),
+  b.get('transcript','')
+ )
+
+def _on_auto_new_video(video_url:str,video_title:str,content_type:str):
+ import config_store
+ cfg=config_store.load_config()
+ cm=cfg.get('count_mode','auto')
+ cnt=0 if cm=='auto' else int(cm) if str(cm).isdigit() else 0
+ try:
+  make({
+   'url':video_url,
+   'count':cnt,
+   'mode':cfg.get('mode','fast'),
+   'accurate':cfg.get('accurate','accurate'),
+   'min_len':cfg.get('min_len',30),
+   'max_len':cfg.get('max_len',60),
+   'layout':cfg.get('layout','stack'),
+   'cam':cfg.get('cam',{'x':0,'y':0,'w':.24,'h':.32}),
+   'game':cfg.get('game',{'x':.24,'y':0,'w':.76,'h':1}),
+   'top':float(cfg.get('top',32))/100.0,
+   'captions':bool(cfg.get('captions',True)),
+   'caption_style':cfg.get('caption_style','gta'),
+   'caption_y':int(cfg.get('caption_y',1450)),
+   'language':cfg.get('language',''),
+  })
+ except Exception:
+  pass
+
+try:
+ import auto_watcher
+ auto_watcher.start_watcher(_on_auto_new_video)
+except Exception:
+ pass
+
 if __name__=='__main__':uvicorn.run(app,host='127.0.0.1',port=int(os.environ.get('NEONCLIPPING_PORT','8770')))
